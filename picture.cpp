@@ -20,3 +20,68 @@ void fillRect(Picture &p, int x, int y, int w, int h, Colour c)
         row++;
     }
 }
+
+Colour colourOf(int id)
+{
+    if (id == 1)
+        return {0, 220, 220};
+    else if (id == 2)
+        return {240, 220, 0};
+    else if (id == 3)
+        return {170, 0, 220};
+    else if (id == 4)
+        return {0, 200, 0};
+    else if (id == 5)
+        return {230, 30, 30};
+    else if (id == 6)
+        return {30, 60, 230};
+    else if (id == 7)
+        return {245, 140, 0};
+    else
+        return {0, 0, 0};
+}
+
+void drawBlock(Picture &p, int px, int py, Colour c)
+{
+    Colour dark = {(unsigned char)(c.r * 6 / 10), (unsigned char)(c.g * 6 / 10), (unsigned char)(c.b * 6 / 10)};
+    Colour light = {(unsigned char)(c.r + (255 - c.r) / 2), (unsigned char)(c.g + (255 - c.g) / 2), (unsigned char)(c.b + (255 - c.b) / 2)};
+    fillRect(p, px, py, CELL, CELL, dark);
+    fillRect(p, px + 1, py + 1, CELL - 3, CELL - 3, light);
+    fillRect(p, px + 3, py + 3, CELL - 6, CELL - 6, c);
+}
+
+void drawBoard(Picture &p, const int board[ROWS][COLS])
+{
+    int w = COLS * CELL;
+    int h = ROWS * CELL;
+    fillRect(p, BOARD_X - 4, BOARD_Y - 4, w + 8, h + 8, {90, 90, 110});
+    fillRect(p, BOARD_X, BOARD_Y, w, h, {10, 10, 18});
+
+    int c = 1;
+    while (c < COLS)
+    {
+        fillRect(p, BOARD_X + c * CELL, BOARD_Y, 1, h, {28, 28, 40});
+        c++;
+    }
+    int r = 1;
+    while (r < ROWS)
+    {
+        fillRect(p, BOARD_X, BOARD_Y + r * CELL, w, 1, {28, 28, 40});
+        r++;
+    }
+
+    r = 0;
+    while (r < ROWS)
+    {
+        c = 0;
+        while (c < COLS)
+        {
+            if (board[r][c] != 0)
+            {
+                drawBlock(p, BOARD_X + c * CELL, BOARD_Y + r * CELL, colourOf(board[r][c]));
+            }
+            c++;
+        }
+        r++;
+    }
+}

@@ -6,10 +6,12 @@ using namespace std;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
 
+int board[ROWS][COLS];
+
 int main()
 {
-    img.W = 300;
-    img.H = 600;
+    img.W = 520;
+    img.H = 640;
 
     cout << "Q: quit\n";
 
@@ -20,11 +22,31 @@ int main()
             close_display(); // display() returns false next time, so the loop ends
         }
         // Your game goes here.
-        fillRect(img, 0, 0, img.W, img.H, {20, 20, 30});
-        fillRect(img, 30, 30, 30, 30, {255, 0, 0});
-        fillRect(img, 90, 30, 30, 30, {0, 255, 0});
-        fillRect(img, 150, 30, 30, 30, {0, 120, 255});
-        fillRect(img, 270, 570, 60, 60, {255, 255, 0});
+        int c = 0;
+        while (c < COLS)
+        {
+            board[19][c] = (c % 7) + 1;
+            c++;
+        }
+        c = 0;
+        while (c < 8)
+        {
+            board[18][c] = 3;
+            c++;
+        }
+        board[17][2] = 1;
+        board[17][3] = 2;
+        board[17][4] = 5;
+
+        while (display(img, 60))
+        {
+            if (is_key_pressed('Q'))
+            {
+                close_display();
+            }
+            fillRect(img, 0, 0, img.W, img.H, {20, 20, 30});
+            drawBoard(img, board);
+        }
     }
 
     return 0;

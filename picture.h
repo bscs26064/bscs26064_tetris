@@ -26,4 +26,16 @@ struct Colour
 
 void fillRect(Picture &p, int x, int y, int w, int h, Colour c);
 
+const int COLS = 10;
+const int ROWS = 20;
+const int CELL = 30;
+const int BOARD_X = 20;
+const int BOARD_Y = 20;
+
+Colour colourOf(int id);
+
+void drawBlock(Picture &p, int px, int py, Colour c);
+
+void drawBoard(Picture &p, const int board[ROWS][COLS]);
+
 #endif // PICTURE_H
