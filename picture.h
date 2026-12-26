@@ -24,18 +24,6 @@ struct Colour
     unsigned char r, g, b;
 };
 
-inline void fillRect(Picture &p, int x, int y, int w, int h, Colour c)
-{
-    for (int row = y; row < y + h; row++)
-    {
-        for (int col = x; col < x + w; col++)
-        {
-            if (row < 0 || row >= p.H || col < 0 || col >= p.W)
-                continue;
-            p.pic[row][col][0] = c.r;
-            p.pic[row][col][1] = c.g;
-            p.pic[row][col][2] = c.b;
-        }
-    }
-}
+void fillRect(Picture &p, int x, int y, int w, int h, Colour c);
+
 #endif // PICTURE_H
