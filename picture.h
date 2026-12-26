@@ -52,4 +52,8 @@ int pieceCell(int type, int rot, int r, int c);
 
 void drawPiece(Picture &p, const Piece &pc);
 
+bool collides(const int board[ROWS][COLS], const Piece &pc);
+
+bool tryMove(const int board[ROWS][COLS], Piece &pc, int dx, int dy);
+
 #endif // PICTURE_H

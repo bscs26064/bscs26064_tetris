@@ -233,3 +233,44 @@ void drawPiece(Picture &p, const Piece &pc)
         r++;
     }
 }
+
+bool collides(const int board[ROWS][COLS], const Piece &pc)
+{
+    int r = 0;
+    while (r < 4)
+    {
+        int c = 0;
+        while (c < 4)
+        {
+            if (pieceCell(pc.type, pc.rot, r, c) == 1)
+            {
+                int bx = pc.x + c;
+                int by = pc.y + r;
+                if (bx < 0 || bx >= COLS || by >= ROWS)
+                {
+                    return true;
+                }
+                if (by >= 0 && board[by][bx] != 0)
+                {
+                    return true;
+                }
+            }
+            c++;
+        }
+        r++;
+    }
+    return false;
+}
+
+bool tryMove(const int board[ROWS][COLS], Piece &pc, int dx, int dy)
+{
+    Piece moved = pc;
+    moved.x = moved.x + dx;
+    moved.y = moved.y + dy;
+    if (collides(board, moved))
+    {
+        return false;
+    }
+    pc = moved;
+    return true;
+}
