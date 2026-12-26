@@ -8,10 +8,14 @@ Picture img; // Draw everything into this Picture and display() will show it in 
 
 int board[ROWS][COLS];
 
+Piece cur;
+
 int main()
 {
     img.W = 520;
     img.H = 640;
+    initPieces();
+    cur = {3, 0, 3, 0};
 
     cout << "Q: quit\n";
 
@@ -22,21 +26,6 @@ int main()
             close_display(); // display() returns false next time, so the loop ends
         }
         // Your game goes here.
-        int c = 0;
-        while (c < COLS)
-        {
-            board[19][c] = (c % 7) + 1;
-            c++;
-        }
-        c = 0;
-        while (c < 8)
-        {
-            board[18][c] = 3;
-            c++;
-        }
-        board[17][2] = 1;
-        board[17][3] = 2;
-        board[17][4] = 5;
 
         while (display(img, 60))
         {
@@ -46,6 +35,17 @@ int main()
             }
             fillRect(img, 0, 0, img.W, img.H, {20, 20, 30});
             drawBoard(img, board);
+            drawPiece(img, cur);
+        }
+        if (is_key_pressed('N'))
+        {
+            cur.type++;
+            if (cur.type > 7)
+                cur.type = 1;
+        }
+        if (is_key_pressed('R'))
+        {
+            cur.rot = (cur.rot + 1) % 4;
         }
     }
 

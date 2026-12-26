@@ -38,4 +38,18 @@ void drawBlock(Picture &p, int px, int py, Colour c);
 
 void drawBoard(Picture &p, const int board[ROWS][COLS]);
 
+struct Piece
+{
+    int type;
+    int rot;
+    int x;
+    int y;
+};
+
+void initPieces();
+
+int pieceCell(int type, int rot, int r, int c);
+
+void drawPiece(Picture &p, const Piece &pc);
+
 #endif // PICTURE_H

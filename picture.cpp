@@ -85,3 +85,151 @@ void drawBoard(Picture &p, const int board[ROWS][COLS])
         r++;
     }
 }
+
+static int shapes[8][4][4][4];
+
+static void rotateClockwise(int from[4][4], int to[4][4], int n)
+{
+    int r = 0;
+    while (r < 4)
+    {
+        int c = 0;
+        while (c < 4)
+        {
+            to[r][c] = 0;
+            if (r < n && c < n)
+            {
+                to[r][c] = from[n - 1 - c][r];
+            }
+            c++;
+        }
+        r++;
+    }
+}
+
+void initPieces()
+{
+    int t = 1;
+    while (t <= 7)
+    {
+        const char *rows[4];
+        if (t == 1)
+        {
+            rows[0] = "....";
+            rows[1] = "####";
+            rows[2] = "....";
+            rows[3] = "....";
+        }
+        else if (t == 2)
+        {
+            rows[0] = ".##.";
+            rows[1] = ".##.";
+            rows[2] = "....";
+            rows[3] = "....";
+        }
+        else if (t == 3)
+        {
+            rows[0] = ".#..";
+            rows[1] = "###.";
+            rows[2] = "....";
+            rows[3] = "....";
+        }
+        else if (t == 4)
+        {
+            rows[0] = ".##.";
+            rows[1] = "##..";
+            rows[2] = "....";
+            rows[3] = "....";
+        }
+        else if (t == 5)
+        {
+            rows[0] = "##..";
+            rows[1] = ".##.";
+            rows[2] = "....";
+            rows[3] = "....";
+        }
+        else if (t == 6)
+        {
+            rows[0] = "#...";
+            rows[1] = "###.";
+            rows[2] = "....";
+            rows[3] = "....";
+        }
+        else
+        {
+            rows[0] = "..#.";
+            rows[1] = "###.";
+            rows[2] = "....";
+            rows[3] = "....";
+        }
+        int r = 0;
+        while (r < 4)
+        {
+            int c = 0;
+            while (c < 4)
+            {
+                if (rows[r][c] == '#')
+                    shapes[t][0][r][c] = 1;
+                else
+                    shapes[t][0][r][c] = 0;
+                c++;
+            }
+            r++;
+        }
+        int n = 3;
+        if (t == 1)
+            n = 4;
+        int rot = 1;
+        while (rot < 4)
+        {
+            if (t == 2)
+            {
+                r = 0;
+                while (r < 4)
+                {
+                    int c = 0;
+                    while (c < 4)
+                    {
+                        shapes[t][rot][r][c] = shapes[t][0][r][c];
+                        c++;
+                    }
+                    r++;
+                }
+            }
+            else
+            {
+                rotateClockwise(shapes[t][rot - 1], shapes[t][rot], n);
+            }
+            rot++;
+        }
+        t++;
+    }
+}
+
+int pieceCell(int type, int rot, int r, int c)
+{
+    return shapes[type][rot][r][c];
+}
+
+void drawPiece(Picture &p, const Piece &pc)
+{
+    int r = 0;
+    while (r < 4)
+    {
+        int c = 0;
+        while (c < 4)
+        {
+            if (pieceCell(pc.type, pc.rot, r, c) == 1)
+            {
+                int by = pc.y + r;
+                int bx = pc.x + c;
+                if (by >= 0)
+                {
+                    drawBlock(p, BOARD_X + bx * CELL, BOARD_Y + by * CELL, colourOf(pc.type));
+                }
+            }
+            c++;
+        }
+        r++;
+    }
+}
