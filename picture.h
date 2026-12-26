@@ -78,4 +78,6 @@ void lockPiece(int board[ROWS][COLS], const Piece &pc);
 
 void clearBoard(int board[ROWS][COLS]);
 
+bool tryRotate(const int board[ROWS][COLS], Piece &pc, int direction);
+
 #endif // PICTURE_H

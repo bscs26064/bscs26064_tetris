@@ -9,6 +9,7 @@ using namespace std;
 const int K_RIGHT = 262;
 const int K_LEFT = 263;
 const int K_DOWN = 264;
+const int K_UP = 265;
 const int K_ENTER = 257;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
@@ -39,7 +40,7 @@ int main()
     double lockDelay = 0.5;
     double lockStart = -1;
 
-    cout << "Q: quit   Arrows: move (hold to repeat)   R: rotate   Enter: restart after game over\n";
+    cout << "Q: quit   Arrows: move (hold to repeat)   Up/X: rotate   Z: rotate back   Enter: restart after game over\n";
 
     while (display(img, 60))
     {
@@ -61,13 +62,10 @@ int main()
             if (timeUp(now, nextFall, fallInterval))
                 tryMove(board, cur, 0, 1);
 
-            if (is_key_pressed('R'))
-            {
-                Piece test = cur;
-                test.rot = (test.rot + 1) % 4;
-                if (!collides(board, test))
-                    cur = test;
-            }
+            if (is_key_pressed(K_UP) || is_key_pressed('X'))
+                tryRotate(board, cur, 1);
+            if (is_key_pressed('Z'))
+                tryRotate(board, cur, -1);
 
             if (isGrounded(board, cur))
             {

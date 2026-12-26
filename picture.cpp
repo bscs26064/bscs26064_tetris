@@ -395,3 +395,34 @@ void clearBoard(int board[ROWS][COLS])
         r++;
     }
 }
+
+bool tryRotate(const int board[ROWS][COLS], Piece &pc, int direction)
+{
+    const int kickX[9] = {0, -1, 1, -2, 2, 0, -1, 1, 0};
+    const int kickY[9] = {0, 0, 0, 0, 0, -1, -1, -1, -2};
+
+    Piece turned = pc;
+    if (direction >= 0)
+    {
+        turned.rot = (pc.rot + 1) % 4;
+    }
+    else
+    {
+        turned.rot = (pc.rot + 3) % 4;
+    }
+
+    int i = 0;
+    while (i < 9)
+    {
+        Piece attempt = turned;
+        attempt.x = turned.x + kickX[i];
+        attempt.y = turned.y + kickY[i];
+        if (!collides(board, attempt))
+        {
+            pc = attempt;
+            return true;
+        }
+        i++;
+    }
+    return false;
+}
