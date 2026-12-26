@@ -56,4 +56,26 @@ bool collides(const int board[ROWS][COLS], const Piece &pc);
 
 bool tryMove(const int board[ROWS][COLS], Piece &pc, int dx, int dy);
 
+bool timeUp(double now, double &nextTime, double interval);
+
+bool keyRepeat(bool down, bool pressed, double now, double &nextTime, double firstDelay, double interval);
+
+struct Bag
+{
+    int items[7];
+    int pos;
+};
+
+void resetBag(Bag &bag);
+
+int takeFromBag(Bag &bag);
+
+Piece spawnPiece(int type);
+
+bool isGrounded(const int board[ROWS][COLS], const Piece &pc);
+
+void lockPiece(int board[ROWS][COLS], const Piece &pc);
+
+void clearBoard(int board[ROWS][COLS]);
+
 #endif // PICTURE_H

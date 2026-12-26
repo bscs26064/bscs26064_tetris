@@ -2,36 +2,44 @@
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
+#include <cstdlib>
+#include <ctime>
 using namespace std;
 
 const int K_RIGHT = 262;
 const int K_LEFT = 263;
 const int K_DOWN = 264;
+const int K_ENTER = 257;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
 
 int board[ROWS][COLS];
 
 Piece cur;
+Bag bag;
+int nextType;
+bool gameOver = false;
 
 int main()
 {
     img.W = 520;
     img.H = 640;
+    srand((unsigned)time(0));
     initPieces();
-    cur = {3, 0, 3, 0};
-    int c = 0;
-    while (c < 9)
-    {
-        board[19][c] = 6;
-        c++;
-    }
-    board[18][0] = 6;
-    board[18][1] = 6;
-    board[16][5] = 5;
-    board[15][5] = 5;
 
-    cout << "Q: quit\n";
+    resetBag(bag);
+    cur = spawnPiece(takeFromBag(bag));
+    nextType = takeFromBag(bag);
+
+    double fallInterval = 0.8;
+    double nextFall = get_time() + fallInterval;
+    double nextLeft = 0;
+    double nextRight = 0;
+    double nextDown = 0;
+    double lockDelay = 0.5;
+    double lockStart = -1;
+
+    cout << "Q: quit   Arrows: move (hold to repeat)   R: rotate   Enter: restart after game over\n";
 
     while (display(img, 60))
     {
@@ -40,28 +48,62 @@ int main()
             close_display(); // display() returns false next time, so the loop ends
         }
 
-        if (is_key_pressed(K_LEFT))
-            tryMove(board, cur, -1, 0);
-        if (is_key_pressed(K_RIGHT))
-            tryMove(board, cur, 1, 0);
-        if (is_key_pressed(K_DOWN))
-            tryMove(board, cur, 0, 1);
+        double now = get_time();
 
-        if (is_key_pressed('N'))
+        if (!gameOver)
         {
-            Piece test = cur;
-            test.type++;
-            if (test.type > 7)
-                test.type = 1;
-            if (!collides(board, test))
-                cur = test;
+            if (keyRepeat(is_key_down(K_LEFT), is_key_pressed(K_LEFT), now, nextLeft, 0.17, 0.05))
+                tryMove(board, cur, -1, 0);
+            if (keyRepeat(is_key_down(K_RIGHT), is_key_pressed(K_RIGHT), now, nextRight, 0.17, 0.05))
+                tryMove(board, cur, 1, 0);
+            if (keyRepeat(is_key_down(K_DOWN), is_key_pressed(K_DOWN), now, nextDown, 0.05, 0.05))
+                tryMove(board, cur, 0, 1);
+            if (timeUp(now, nextFall, fallInterval))
+                tryMove(board, cur, 0, 1);
+
+            if (is_key_pressed('R'))
+            {
+                Piece test = cur;
+                test.rot = (test.rot + 1) % 4;
+                if (!collides(board, test))
+                    cur = test;
+            }
+
+            if (isGrounded(board, cur))
+            {
+                if (lockStart < 0)
+                    lockStart = now;
+                if (now - lockStart >= lockDelay)
+                {
+                    lockPiece(board, cur);
+                    cur = spawnPiece(nextType);
+                    nextType = takeFromBag(bag);
+                    nextFall = now + fallInterval;
+                    lockStart = -1;
+                    if (collides(board, cur))
+                    {
+                        gameOver = true;
+                        cout << "GAME OVER - press Enter to play again\n";
+                    }
+                }
+            }
+            else
+            {
+                lockStart = -1;
+            }
         }
-        if (is_key_pressed('R'))
+        else
         {
-            Piece test = cur;
-            test.rot = (test.rot + 1) % 4;
-            if (!collides(board, test))
-                cur = test;
+            if (is_key_pressed(K_ENTER))
+            {
+                clearBoard(board);
+                resetBag(bag);
+                cur = spawnPiece(takeFromBag(bag));
+                nextType = takeFromBag(bag);
+                nextFall = now + fallInterval;
+                lockStart = -1;
+                gameOver = false;
+            }
         }
 
         fillRect(img, 0, 0, img.W, img.H, {20, 20, 30});

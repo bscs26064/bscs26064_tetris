@@ -1,5 +1,6 @@
 // Roll number: bscs26064
 #include "picture.h"
+#include <cstdlib>
 
 void fillRect(Picture &p, int x, int y, int w, int h, Colour c)
 {
@@ -273,4 +274,124 @@ bool tryMove(const int board[ROWS][COLS], Piece &pc, int dx, int dy)
     }
     pc = moved;
     return true;
+}
+
+bool timeUp(double now, double &nextTime, double interval)
+{
+    if (now >= nextTime)
+    {
+        nextTime = now + interval;
+        return true;
+    }
+    return false;
+}
+
+bool keyRepeat(bool down, bool pressed, double now, double &nextTime, double firstDelay, double interval)
+{
+    if (pressed)
+    {
+        nextTime = now + firstDelay;
+        return true;
+    }
+    if (down && now >= nextTime)
+    {
+        nextTime = now + interval;
+        return true;
+    }
+    return false;
+}
+
+static void fillBag(Bag &bag)
+{
+    int i = 0;
+    while (i < 7)
+    {
+        bag.items[i] = i + 1;
+        i++;
+    }
+    i = 6;
+    while (i > 0)
+    {
+        int j = rand() % (i + 1);
+        int temp = bag.items[i];
+        bag.items[i] = bag.items[j];
+        bag.items[j] = temp;
+        i--;
+    }
+    bag.pos = 0;
+}
+
+void resetBag(Bag &bag)
+{
+    bag.pos = 7;
+}
+
+int takeFromBag(Bag &bag)
+{
+    if (bag.pos >= 7)
+    {
+        fillBag(bag);
+    }
+    int type = bag.items[bag.pos];
+    bag.pos++;
+    return type;
+}
+
+Piece spawnPiece(int type)
+{
+    Piece pc;
+    pc.type = type;
+    pc.rot = 0;
+    pc.x = 3;
+    pc.y = 0;
+    if (type == 1)
+    {
+        pc.y = -1;
+    }
+    return pc;
+}
+
+bool isGrounded(const int board[ROWS][COLS], const Piece &pc)
+{
+    Piece below = pc;
+    below.y = below.y + 1;
+    return collides(board, below);
+}
+
+void lockPiece(int board[ROWS][COLS], const Piece &pc)
+{
+    int r = 0;
+    while (r < 4)
+    {
+        int c = 0;
+        while (c < 4)
+        {
+            if (pieceCell(pc.type, pc.rot, r, c) == 1)
+            {
+                int bx = pc.x + c;
+                int by = pc.y + r;
+                if (by >= 0 && by < ROWS && bx >= 0 && bx < COLS)
+                {
+                    board[by][bx] = pc.type;
+                }
+            }
+            c++;
+        }
+        r++;
+    }
+}
+
+void clearBoard(int board[ROWS][COLS])
+{
+    int r = 0;
+    while (r < ROWS)
+    {
+        int c = 0;
+        while (c < COLS)
+        {
+            board[r][c] = 0;
+            c++;
+        }
+        r++;
+    }
 }
