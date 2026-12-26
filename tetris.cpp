@@ -20,6 +20,13 @@ Piece cur;
 Bag bag;
 int nextType;
 bool gameOver = false;
+bool needSpawn = true;
+bool clearing = false;
+int fullRows[4];
+int fullCount = 0;
+int score = 0;
+int lines = 0;
+int level = 1;
 
 int main()
 {
@@ -29,16 +36,17 @@ int main()
     initPieces();
 
     resetBag(bag);
-    cur = spawnPiece(takeFromBag(bag));
     nextType = takeFromBag(bag);
 
-    double fallInterval = 0.8;
+    double fallInterval = fallIntervalFor(level);
     double nextFall = get_time() + fallInterval;
     double nextLeft = 0;
     double nextRight = 0;
     double nextDown = 0;
     double lockDelay = 0.5;
     double lockStart = -1;
+    double clearDelay = 0.3;
+    double clearEnd = 0;
 
     cout << "Q: quit   Arrows: move (hold to repeat)   Up/X: rotate   Z: rotate back   Enter: restart after game over\n";
 
@@ -53,41 +61,72 @@ int main()
 
         if (!gameOver)
         {
-            if (keyRepeat(is_key_down(K_LEFT), is_key_pressed(K_LEFT), now, nextLeft, 0.17, 0.05))
-                tryMove(board, cur, -1, 0);
-            if (keyRepeat(is_key_down(K_RIGHT), is_key_pressed(K_RIGHT), now, nextRight, 0.17, 0.05))
-                tryMove(board, cur, 1, 0);
-            if (keyRepeat(is_key_down(K_DOWN), is_key_pressed(K_DOWN), now, nextDown, 0.05, 0.05))
-                tryMove(board, cur, 0, 1);
-            if (timeUp(now, nextFall, fallInterval))
-                tryMove(board, cur, 0, 1);
-
-            if (is_key_pressed(K_UP) || is_key_pressed('X'))
-                tryRotate(board, cur, 1);
-            if (is_key_pressed('Z'))
-                tryRotate(board, cur, -1);
-
-            if (isGrounded(board, cur))
+            if (clearing)
             {
-                if (lockStart < 0)
-                    lockStart = now;
-                if (now - lockStart >= lockDelay)
+                if (now >= clearEnd)
                 {
-                    lockPiece(board, cur);
-                    cur = spawnPiece(nextType);
-                    nextType = takeFromBag(bag);
-                    nextFall = now + fallInterval;
-                    lockStart = -1;
-                    if (collides(board, cur))
-                    {
-                        gameOver = true;
-                        cout << "GAME OVER - press Enter to play again\n";
-                    }
+                    int removed = clearFullRows(board);
+                    lines = lines + removed;
+                    score = score + lineScore(removed, level);
+                    level = levelFor(lines);
+                    fallInterval = fallIntervalFor(level);
+                    clearing = false;
+                    cout << "Score: " << score << "   Lines: " << lines << "   Level: " << level << "\n";
+                }
+            }
+            else if (needSpawn)
+            {
+                cur = spawnPiece(nextType);
+                nextType = takeFromBag(bag);
+                nextFall = now + fallInterval;
+                lockStart = -1;
+                needSpawn = false;
+                if (collides(board, cur))
+                {
+                    gameOver = true;
+                    cout << "GAME OVER - press Enter to play again\n";
                 }
             }
             else
             {
-                lockStart = -1;
+                if (keyRepeat(is_key_down(K_LEFT), is_key_pressed(K_LEFT), now, nextLeft, 0.17, 0.05))
+                    tryMove(board, cur, -1, 0);
+                if (keyRepeat(is_key_down(K_RIGHT), is_key_pressed(K_RIGHT), now, nextRight, 0.17, 0.05))
+                    tryMove(board, cur, 1, 0);
+                if (keyRepeat(is_key_down(K_DOWN), is_key_pressed(K_DOWN), now, nextDown, 0.05, 0.05))
+                {
+                    if (tryMove(board, cur, 0, 1))
+                        score = score + 1;
+                }
+                if (timeUp(now, nextFall, fallInterval))
+                    tryMove(board, cur, 0, 1);
+
+                if (is_key_pressed(K_UP) || is_key_pressed('X'))
+                    tryRotate(board, cur, 1);
+                if (is_key_pressed('Z'))
+                    tryRotate(board, cur, -1);
+
+                if (isGrounded(board, cur))
+                {
+                    if (lockStart < 0)
+                        lockStart = now;
+                    if (now - lockStart >= lockDelay)
+                    {
+                        lockPiece(board, cur);
+                        lockStart = -1;
+                        needSpawn = true;
+                        fullCount = findFullRows(board, fullRows);
+                        if (fullCount > 0)
+                        {
+                            clearing = true;
+                            clearEnd = now + clearDelay;
+                        }
+                    }
+                }
+                else
+                {
+                    lockStart = -1;
+                }
             }
         }
         else
@@ -95,18 +134,24 @@ int main()
             if (is_key_pressed(K_ENTER))
             {
                 clearBoard(board);
+                score = 0;
+                lines = 0;
+                level = 1;
+                fallInterval = fallIntervalFor(level);
                 resetBag(bag);
-                cur = spawnPiece(takeFromBag(bag));
                 nextType = takeFromBag(bag);
-                nextFall = now + fallInterval;
-                lockStart = -1;
+                needSpawn = true;
+                clearing = false;
                 gameOver = false;
             }
         }
 
         fillRect(img, 0, 0, img.W, img.H, {20, 20, 30});
         drawBoard(img, board);
-        drawPiece(img, cur);
+        if (clearing && ((int)((clearEnd - now) * 20)) % 2 == 0)
+            drawFlashRows(img, fullRows, fullCount);
+        if (!clearing && !needSpawn)
+            drawPiece(img, cur);
     }
 
     return 0;

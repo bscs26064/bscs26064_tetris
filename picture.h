@@ -80,4 +80,16 @@ void clearBoard(int board[ROWS][COLS]);
 
 bool tryRotate(const int board[ROWS][COLS], Piece &pc, int direction);
 
+int findFullRows(const int board[ROWS][COLS], int rows[4]);
+
+int clearFullRows(int board[ROWS][COLS]);
+
+void drawFlashRows(Picture &p, const int rows[4], int count);
+
+int lineScore(int linesCleared, int level);
+
+int levelFor(int totalLines);
+
+double fallIntervalFor(int level);
+
 #endif // PICTURE_H

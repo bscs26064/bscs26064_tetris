@@ -426,3 +426,116 @@ bool tryRotate(const int board[ROWS][COLS], Piece &pc, int direction)
     }
     return false;
 }
+
+int findFullRows(const int board[ROWS][COLS], int rows[4])
+{
+    int count = 0;
+    int r = 0;
+    while (r < ROWS)
+    {
+        bool full = true;
+        int c = 0;
+        while (c < COLS)
+        {
+            if (board[r][c] == 0)
+            {
+                full = false;
+            }
+            c++;
+        }
+        if (full && count < 4)
+        {
+            rows[count] = r;
+            count++;
+        }
+        r++;
+    }
+    return count;
+}
+
+int clearFullRows(int board[ROWS][COLS])
+{
+    int dst = ROWS - 1;
+    int src = ROWS - 1;
+    while (src >= 0)
+    {
+        bool full = true;
+        int c = 0;
+        while (c < COLS)
+        {
+            if (board[src][c] == 0)
+            {
+                full = false;
+            }
+            c++;
+        }
+        if (!full)
+        {
+            c = 0;
+            while (c < COLS)
+            {
+                board[dst][c] = board[src][c];
+                c++;
+            }
+            dst--;
+        }
+        src--;
+    }
+    int removed = dst + 1;
+    while (dst >= 0)
+    {
+        int c = 0;
+        while (c < COLS)
+        {
+            board[dst][c] = 0;
+            c++;
+        }
+        dst--;
+    }
+    return removed;
+}
+
+void drawFlashRows(Picture &p, const int rows[4], int count)
+{
+    int i = 0;
+    while (i < count)
+    {
+        fillRect(p, BOARD_X, BOARD_Y + rows[i] * CELL, COLS * CELL, CELL, {255, 255, 255});
+        i++;
+    }
+}
+
+int lineScore(int linesCleared, int level)
+{
+    int base = 0;
+    if (linesCleared == 1)
+        base = 100;
+    else if (linesCleared == 2)
+        base = 300;
+    else if (linesCleared == 3)
+        base = 500;
+    else if (linesCleared >= 4)
+        base = 800;
+    return base * level;
+}
+
+int levelFor(int totalLines)
+{
+    return totalLines / 10 + 1;
+}
+
+double fallIntervalFor(int level)
+{
+    double interval = 0.8;
+    int i = 1;
+    while (i < level)
+    {
+        interval = interval * 0.85;
+        i++;
+    }
+    if (interval < 0.05)
+    {
+        interval = 0.05;
+    }
+    return interval;
+}
