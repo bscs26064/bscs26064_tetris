@@ -98,4 +98,10 @@ void drawNumber(Picture &p, int x, int y, int value, int scale, Colour c);
 
 int textWidth(const char *text, int scale);
 
+void drawBlockSized(Picture &p, int px, int py, int size, Colour c);
+
+void drawBox(Picture &p, int x, int y, int w, int h);
+
+void drawPreview(Picture &p, int type, int x, int y, int w, int h);
+
 #endif // PICTURE_H
