@@ -152,6 +152,13 @@ int main()
             drawFlashRows(img, fullRows, fullCount);
         if (!clearing && !needSpawn)
             drawPiece(img, cur);
+
+        drawText(img, 350, 40, "SCORE", 3, {200, 200, 220});
+        drawNumber(img, 350, 70, score, 4, {255, 255, 255});
+        drawText(img, 350, 130, "LEVEL", 3, {200, 200, 220});
+        drawNumber(img, 350, 160, level, 4, {255, 255, 255});
+        drawText(img, 350, 220, "LINES", 3, {200, 200, 220});
+        drawNumber(img, 350, 250, lines, 4, {255, 255, 255});
     }
 
     return 0;
@@ -163,7 +170,7 @@ g++ tetris.cpp helper.cpp -o tetris_app.exe -IC:/raylib/raylib/src -LC:/raylib/r
 ./tetris_app.exe
 
 Build and run on macOS:
-g++ -std=c++17 tetris.cpp helper.cpp -o tetris_app -I$(brew --prefix)/include -L$(brew --prefix)/lib -lraylib
+g++ -std=c++17 tetris.cpp helper.cpp picture.cpp -o tetris_app -I$(brew --prefix)/include -L$(brew --prefix)/lib -lraylib
 ./tetris_app
 
 Build and run on Linux:

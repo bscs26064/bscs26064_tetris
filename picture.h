@@ -92,4 +92,10 @@ int levelFor(int totalLines);
 
 double fallIntervalFor(int level);
 
+void drawText(Picture &p, int x, int y, const char *text, int scale, Colour c);
+
+void drawNumber(Picture &p, int x, int y, int value, int scale, Colour c);
+
+int textWidth(const char *text, int scale);
+
 #endif // PICTURE_H
