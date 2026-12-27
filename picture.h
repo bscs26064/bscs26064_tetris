@@ -104,4 +104,10 @@ void drawBox(Picture &p, int x, int y, int w, int h);
 
 void drawPreview(Picture &p, int type, int x, int y, int w, int h);
 
+int hardDrop(const int board[ROWS][COLS], Piece &pc);
+
+Piece ghostOf(const int board[ROWS][COLS], const Piece &pc);
+
+void drawGhost(Picture &p, const Piece &ghost);
+
 #endif // PICTURE_H

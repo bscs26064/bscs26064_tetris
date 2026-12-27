@@ -11,6 +11,8 @@ const int K_LEFT = 263;
 const int K_DOWN = 264;
 const int K_UP = 265;
 const int K_ENTER = 257;
+const int K_SPACE = 32;
+const int K_LSHIFT = 340;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
 
@@ -19,6 +21,8 @@ int board[ROWS][COLS];
 Piece cur;
 Bag bag;
 int nextType;
+int holdType = 0;
+bool holdUsed = false;
 bool gameOver = false;
 bool needSpawn = true;
 bool clearing = false;
@@ -48,7 +52,7 @@ int main()
     double clearDelay = 0.3;
     double clearEnd = 0;
 
-    cout << "Q: quit   Arrows: move (hold to repeat)   Up/X: rotate   Z: rotate back   Enter: restart after game over\n";
+    cout << "Q: quit   Arrows: move (hold to repeat)   Up/X: rotate   Z: rotate back   Space: hard drop   C/Shift: hold   Enter: restart after game over\n";
 
     while (display(img, 60))
     {
@@ -89,6 +93,29 @@ int main()
             }
             else
             {
+                if ((is_key_pressed('C') || is_key_pressed(K_LSHIFT)) && !holdUsed)
+                {
+                    int oldType = cur.type;
+                    if (holdType == 0)
+                    {
+                        cur = spawnPiece(nextType);
+                        nextType = takeFromBag(bag);
+                    }
+                    else
+                    {
+                        cur = spawnPiece(holdType);
+                    }
+                    holdType = oldType;
+                    holdUsed = true;
+                    nextFall = now + fallInterval;
+                    lockStart = -1;
+                    if (collides(board, cur))
+                    {
+                        gameOver = true;
+                        cout << "GAME OVER - press Enter to play again\n";
+                    }
+                }
+
                 if (keyRepeat(is_key_down(K_LEFT), is_key_pressed(K_LEFT), now, nextLeft, 0.17, 0.05))
                     tryMove(board, cur, -1, 0);
                 if (keyRepeat(is_key_down(K_RIGHT), is_key_pressed(K_RIGHT), now, nextRight, 0.17, 0.05))
@@ -106,15 +133,23 @@ int main()
                 if (is_key_pressed('Z'))
                     tryRotate(board, cur, -1);
 
-                if (isGrounded(board, cur))
+                bool dropNow = false;
+                if (is_key_pressed(K_SPACE))
+                {
+                    score = score + 2 * hardDrop(board, cur);
+                    dropNow = true;
+                }
+
+                if (!gameOver && isGrounded(board, cur))
                 {
                     if (lockStart < 0)
                         lockStart = now;
-                    if (now - lockStart >= lockDelay)
+                    if (dropNow || now - lockStart >= lockDelay)
                     {
                         lockPiece(board, cur);
                         lockStart = -1;
                         needSpawn = true;
+                        holdUsed = false;
                         fullCount = findFullRows(board, fullRows);
                         if (fullCount > 0)
                         {
@@ -140,6 +175,8 @@ int main()
                 fallInterval = fallIntervalFor(level);
                 resetBag(bag);
                 nextType = takeFromBag(bag);
+                holdType = 0;
+                holdUsed = false;
                 needSpawn = true;
                 clearing = false;
                 gameOver = false;
@@ -151,24 +188,33 @@ int main()
         if (clearing && ((int)((clearEnd - now) * 20)) % 2 == 0)
             drawFlashRows(img, fullRows, fullCount);
         if (!clearing && !needSpawn)
+        {
+            drawGhost(img, ghostOf(board, cur));
             drawPiece(img, cur);
+        }
 
-        drawText(img, 350, 30, "NEXT", 3, {200, 200, 220});
-        drawBox(img, 350, 55, 140, 100);
-        drawPreview(img, nextType, 350, 55, 140, 100);
+        drawText(img, 350, 22, "NEXT", 3, {200, 200, 220});
+        drawBox(img, 350, 44, 140, 80);
+        drawPreview(img, nextType, 350, 44, 140, 80);
 
-        drawText(img, 350, 185, "SCORE", 3, {200, 200, 220});
-        drawNumber(img, 350, 215, score, 4, {255, 255, 255});
-        drawText(img, 350, 275, "LEVEL", 3, {200, 200, 220});
-        drawNumber(img, 350, 305, level, 4, {255, 255, 255});
-        drawText(img, 350, 365, "LINES", 3, {200, 200, 220});
-        drawNumber(img, 350, 395, lines, 4, {255, 255, 255});
+        drawText(img, 350, 140, "HOLD", 3, {200, 200, 220});
+        drawBox(img, 350, 162, 140, 80);
+        drawPreview(img, holdType, 350, 162, 140, 80);
+
+        drawText(img, 350, 262, "SCORE", 3, {200, 200, 220});
+        drawNumber(img, 350, 288, score, 4, {255, 255, 255});
+        drawText(img, 350, 328, "LEVEL", 3, {200, 200, 220});
+        drawNumber(img, 350, 354, level, 4, {255, 255, 255});
+        drawText(img, 350, 394, "LINES", 3, {200, 200, 220});
+        drawNumber(img, 350, 420, lines, 4, {255, 255, 255});
 
         drawText(img, 350, 470, "ARROWS MOVE", 2, {140, 140, 160});
-        drawText(img, 350, 490, "UP OR X ROTATE", 2, {140, 140, 160});
-        drawText(img, 350, 510, "Z ROTATE BACK", 2, {140, 140, 160});
-        drawText(img, 350, 530, "ENTER RESTART", 2, {140, 140, 160});
-        drawText(img, 350, 550, "Q QUIT", 2, {140, 140, 160});
+        drawText(img, 350, 488, "UP OR X ROTATE", 2, {140, 140, 160});
+        drawText(img, 350, 506, "Z ROTATE BACK", 2, {140, 140, 160});
+        drawText(img, 350, 524, "SPACE DROP", 2, {140, 140, 160});
+        drawText(img, 350, 542, "C OR SHIFT HOLD", 2, {140, 140, 160});
+        drawText(img, 350, 560, "ENTER RESTART", 2, {140, 140, 160});
+        drawText(img, 350, 578, "Q QUIT", 2, {140, 140, 160});
     }
 
     return 0;

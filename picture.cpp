@@ -732,3 +732,48 @@ void drawPreview(Picture &p, int type, int x, int y, int w, int h)
         r++;
     }
 }
+
+int hardDrop(const int board[ROWS][COLS], Piece &pc)
+{
+    int rows = 0;
+    while (tryMove(board, pc, 0, 1))
+    {
+        rows++;
+    }
+    return rows;
+}
+
+Piece ghostOf(const int board[ROWS][COLS], const Piece &pc)
+{
+    Piece ghost = pc;
+    hardDrop(board, ghost);
+    return ghost;
+}
+
+void drawGhost(Picture &p, const Piece &ghost)
+{
+    Colour c = colourOf(ghost.type);
+    Colour dim = {(unsigned char)(c.r / 2), (unsigned char)(c.g / 2), (unsigned char)(c.b / 2)};
+    int r = 0;
+    while (r < 4)
+    {
+        int col = 0;
+        while (col < 4)
+        {
+            if (pieceCell(ghost.type, ghost.rot, r, col) == 1)
+            {
+                int by = ghost.y + r;
+                int bx = ghost.x + col;
+                if (by >= 0)
+                {
+                    int px = BOARD_X + bx * CELL;
+                    int py = BOARD_Y + by * CELL;
+                    fillRect(p, px, py, CELL, CELL, dim);
+                    fillRect(p, px + 3, py + 3, CELL - 6, CELL - 6, {10, 10, 18});
+                }
+            }
+            col++;
+        }
+        r++;
+    }
+}
