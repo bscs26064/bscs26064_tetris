@@ -11,8 +11,14 @@ const int K_LEFT = 263;
 const int K_DOWN = 264;
 const int K_UP = 265;
 const int K_ENTER = 257;
+const int K_ESC = 256;
 const int K_SPACE = 32;
 const int K_LSHIFT = 340;
+
+const int STATE_MENU = 0;
+const int STATE_PLAYING = 1;
+const int STATE_PAUSED = 2;
+const int STATE_GAMEOVER = 3;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
 
@@ -23,7 +29,7 @@ Bag bag;
 int nextType;
 int holdType = 0;
 bool holdUsed = false;
-bool gameOver = false;
+int state = STATE_MENU;
 bool needSpawn = true;
 bool clearing = false;
 int fullRows[4];
@@ -31,6 +37,30 @@ int fullCount = 0;
 int score = 0;
 int lines = 0;
 int level = 1;
+int bestScore = 0;
+double fallInterval = 0.8;
+
+void resetGame()
+{
+    clearBoard(board);
+    score = 0;
+    lines = 0;
+    level = 1;
+    fallInterval = fallIntervalFor(level);
+    resetBag(bag);
+    nextType = takeFromBag(bag);
+    holdType = 0;
+    holdUsed = false;
+    needSpawn = true;
+    clearing = false;
+}
+
+void endGame()
+{
+    state = STATE_GAMEOVER;
+    if (score > bestScore)
+        bestScore = score;
+}
 
 int main()
 {
@@ -38,11 +68,8 @@ int main()
     img.H = 640;
     srand((unsigned)time(0));
     initPieces();
+    resetGame();
 
-    resetBag(bag);
-    nextType = takeFromBag(bag);
-
-    double fallInterval = fallIntervalFor(level);
     double nextFall = get_time() + fallInterval;
     double nextLeft = 0;
     double nextRight = 0;
@@ -51,19 +78,64 @@ int main()
     double lockStart = -1;
     double clearDelay = 0.3;
     double clearEnd = 0;
+    double pauseStart = 0;
 
-    cout << "Q: quit   Arrows: move (hold to repeat)   Up/X: rotate   Z: rotate back   Space: hard drop   C/Shift: hold   Enter: restart after game over\n";
+    cout << "Menu: Enter or click START   Play: Arrows move, Up/X rotate, Z rotate back, Space drop, C/Shift hold, P/Esc pause\n";
 
     while (display(img, 60))
     {
-        if (is_key_pressed('Q'))
-        {
-            close_display(); // display() returns false next time, so the loop ends
-        }
-
         double now = get_time();
+        Position mouse = get_mouse_pos();
+        bool click = is_mouse_left_pressed();
 
-        if (!gameOver)
+        if (state == STATE_MENU)
+        {
+            bool overStart = pointInRect(mouse.x, mouse.y, 170, 300, 180, 50);
+            bool overQuit = pointInRect(mouse.x, mouse.y, 170, 370, 180, 50);
+            if (is_key_pressed(K_ENTER) || (click && overStart))
+            {
+                resetGame();
+                state = STATE_PLAYING;
+            }
+            if (is_key_pressed('Q') || (click && overQuit))
+            {
+                close_display(); // display() returns false next time, so the loop ends
+            }
+        }
+        else if (state == STATE_PAUSED)
+        {
+            if (is_key_pressed('P') || is_key_pressed(K_ESC))
+            {
+                double paused = now - pauseStart;
+                nextFall = nextFall + paused;
+                clearEnd = clearEnd + paused;
+                if (lockStart >= 0)
+                    lockStart = lockStart + paused;
+                state = STATE_PLAYING;
+            }
+            if (is_key_pressed('M'))
+                state = STATE_MENU;
+            if (is_key_pressed('Q'))
+                close_display();
+        }
+        else if (state == STATE_GAMEOVER)
+        {
+            if (is_key_pressed(K_ENTER))
+            {
+                resetGame();
+                state = STATE_PLAYING;
+            }
+            if (is_key_pressed('M'))
+                state = STATE_MENU;
+            if (is_key_pressed('Q'))
+                close_display();
+        }
+        else if (is_key_pressed('P') || is_key_pressed(K_ESC))
+        {
+            pauseStart = now;
+            state = STATE_PAUSED;
+        }
+        else
         {
             if (clearing)
             {
@@ -75,7 +147,6 @@ int main()
                     level = levelFor(lines);
                     fallInterval = fallIntervalFor(level);
                     clearing = false;
-                    cout << "Score: " << score << "   Lines: " << lines << "   Level: " << level << "\n";
                 }
             }
             else if (needSpawn)
@@ -86,10 +157,7 @@ int main()
                 lockStart = -1;
                 needSpawn = false;
                 if (collides(board, cur))
-                {
-                    gameOver = true;
-                    cout << "GAME OVER - press Enter to play again\n";
-                }
+                    endGame();
             }
             else
             {
@@ -110,10 +178,7 @@ int main()
                     nextFall = now + fallInterval;
                     lockStart = -1;
                     if (collides(board, cur))
-                    {
-                        gameOver = true;
-                        cout << "GAME OVER - press Enter to play again\n";
-                    }
+                        endGame();
                 }
 
                 if (keyRepeat(is_key_down(K_LEFT), is_key_pressed(K_LEFT), now, nextLeft, 0.17, 0.05))
@@ -140,7 +205,7 @@ int main()
                     dropNow = true;
                 }
 
-                if (!gameOver && isGrounded(board, cur))
+                if (state == STATE_PLAYING && isGrounded(board, cur))
                 {
                     if (lockStart < 0)
                         lockStart = now;
@@ -164,57 +229,87 @@ int main()
                 }
             }
         }
-        else
-        {
-            if (is_key_pressed(K_ENTER))
-            {
-                clearBoard(board);
-                score = 0;
-                lines = 0;
-                level = 1;
-                fallInterval = fallIntervalFor(level);
-                resetBag(bag);
-                nextType = takeFromBag(bag);
-                holdType = 0;
-                holdUsed = false;
-                needSpawn = true;
-                clearing = false;
-                gameOver = false;
-            }
-        }
 
         fillRect(img, 0, 0, img.W, img.H, {20, 20, 30});
-        drawBoard(img, board);
-        if (clearing && ((int)((clearEnd - now) * 20)) % 2 == 0)
-            drawFlashRows(img, fullRows, fullCount);
-        if (!clearing && !needSpawn)
+
+        if (state == STATE_MENU)
         {
-            drawGhost(img, ghostOf(board, cur));
-            drawPiece(img, cur);
+            drawCenteredText(img, 260, 90, "TETRIS", 10, {255, 255, 255});
+            int i = 0;
+            while (i < 7)
+            {
+                drawBlock(img, 125 + i * 40, 180, colourOf(i + 1));
+                i++;
+            }
+            if (bestScore > 0)
+            {
+                drawCenteredText(img, 260, 240, "BEST", 3, {200, 200, 220});
+                drawCenteredNumber(img, 260, 262, bestScore, 3, {255, 255, 255});
+            }
+            drawButton(img, 170, 300, 180, 50, "START", pointInRect(mouse.x, mouse.y, 170, 300, 180, 50));
+            drawButton(img, 170, 370, 180, 50, "QUIT", pointInRect(mouse.x, mouse.y, 170, 370, 180, 50));
+            drawCenteredText(img, 260, 450, "ARROWS MOVE", 2, {140, 140, 160});
+            drawCenteredText(img, 260, 468, "UP OR X ROTATE", 2, {140, 140, 160});
+            drawCenteredText(img, 260, 486, "Z ROTATE BACK", 2, {140, 140, 160});
+            drawCenteredText(img, 260, 504, "SPACE HARD DROP", 2, {140, 140, 160});
+            drawCenteredText(img, 260, 522, "C OR SHIFT HOLD", 2, {140, 140, 160});
+            drawCenteredText(img, 260, 540, "P OR ESC PAUSE", 2, {140, 140, 160});
+            drawCenteredText(img, 260, 558, "ENTER START", 2, {140, 140, 160});
         }
+        else
+        {
+            drawBoard(img, board);
+            if (clearing && ((int)((clearEnd - now) * 20)) % 2 == 0)
+                drawFlashRows(img, fullRows, fullCount);
+            if (!clearing && !needSpawn)
+            {
+                drawGhost(img, ghostOf(board, cur));
+                drawPiece(img, cur);
+            }
 
-        drawText(img, 350, 22, "NEXT", 3, {200, 200, 220});
-        drawBox(img, 350, 44, 140, 80);
-        drawPreview(img, nextType, 350, 44, 140, 80);
+            drawText(img, 350, 22, "NEXT", 3, {200, 200, 220});
+            drawBox(img, 350, 44, 140, 80);
+            drawPreview(img, nextType, 350, 44, 140, 80);
 
-        drawText(img, 350, 140, "HOLD", 3, {200, 200, 220});
-        drawBox(img, 350, 162, 140, 80);
-        drawPreview(img, holdType, 350, 162, 140, 80);
+            drawText(img, 350, 140, "HOLD", 3, {200, 200, 220});
+            drawBox(img, 350, 162, 140, 80);
+            drawPreview(img, holdType, 350, 162, 140, 80);
 
-        drawText(img, 350, 262, "SCORE", 3, {200, 200, 220});
-        drawNumber(img, 350, 288, score, 4, {255, 255, 255});
-        drawText(img, 350, 328, "LEVEL", 3, {200, 200, 220});
-        drawNumber(img, 350, 354, level, 4, {255, 255, 255});
-        drawText(img, 350, 394, "LINES", 3, {200, 200, 220});
-        drawNumber(img, 350, 420, lines, 4, {255, 255, 255});
+            drawText(img, 350, 262, "SCORE", 3, {200, 200, 220});
+            drawNumber(img, 350, 288, score, 4, {255, 255, 255});
+            drawText(img, 350, 328, "LEVEL", 3, {200, 200, 220});
+            drawNumber(img, 350, 354, level, 4, {255, 255, 255});
+            drawText(img, 350, 394, "LINES", 3, {200, 200, 220});
+            drawNumber(img, 350, 420, lines, 4, {255, 255, 255});
 
-        drawText(img, 350, 470, "ARROWS MOVE", 2, {140, 140, 160});
-        drawText(img, 350, 488, "UP OR X ROTATE", 2, {140, 140, 160});
-        drawText(img, 350, 506, "Z ROTATE BACK", 2, {140, 140, 160});
-        drawText(img, 350, 524, "SPACE DROP", 2, {140, 140, 160});
-        drawText(img, 350, 542, "C OR SHIFT HOLD", 2, {140, 140, 160});
-        drawText(img, 350, 560, "ENTER RESTART", 2, {140, 140, 160});
-        drawText(img, 350, 578, "Q QUIT", 2, {140, 140, 160});
+            drawText(img, 350, 470, "ARROWS MOVE", 2, {140, 140, 160});
+            drawText(img, 350, 488, "UP OR X ROTATE", 2, {140, 140, 160});
+            drawText(img, 350, 506, "Z ROTATE BACK", 2, {140, 140, 160});
+            drawText(img, 350, 524, "SPACE DROP", 2, {140, 140, 160});
+            drawText(img, 350, 542, "C OR SHIFT HOLD", 2, {140, 140, 160});
+            drawText(img, 350, 560, "P OR ESC PAUSE", 2, {140, 140, 160});
+
+            if (state == STATE_PAUSED)
+            {
+                dimRegion(img, BOARD_X, BOARD_Y, COLS * CELL, ROWS * CELL);
+                drawCenteredText(img, 170, 230, "PAUSED", 5, {255, 255, 255});
+                drawCenteredText(img, 170, 295, "P OR ESC RESUME", 2, {200, 200, 220});
+                drawCenteredText(img, 170, 315, "M MENU", 2, {200, 200, 220});
+                drawCenteredText(img, 170, 335, "Q QUIT", 2, {200, 200, 220});
+            }
+            else if (state == STATE_GAMEOVER)
+            {
+                dimRegion(img, BOARD_X, BOARD_Y, COLS * CELL, ROWS * CELL);
+                drawCenteredText(img, 170, 190, "GAME OVER", 5, {255, 70, 70});
+                drawCenteredText(img, 170, 262, "SCORE", 3, {200, 200, 220});
+                drawCenteredNumber(img, 170, 287, score, 4, {255, 255, 255});
+                drawCenteredText(img, 170, 327, "BEST", 3, {200, 200, 220});
+                drawCenteredNumber(img, 170, 352, bestScore, 4, {255, 255, 255});
+                drawCenteredText(img, 170, 412, "ENTER PLAY AGAIN", 2, {200, 200, 220});
+                drawCenteredText(img, 170, 432, "M MENU", 2, {200, 200, 220});
+                drawCenteredText(img, 170, 452, "Q QUIT", 2, {200, 200, 220});
+            }
+        }
     }
 
     return 0;

@@ -777,3 +777,62 @@ void drawGhost(Picture &p, const Piece &ghost)
         r++;
     }
 }
+
+bool pointInRect(int px, int py, int x, int y, int w, int h)
+{
+    return px >= x && px < x + w && py >= y && py < y + h;
+}
+
+void dimRegion(Picture &p, int x, int y, int w, int h)
+{
+    int row = y;
+    while (row < y + h)
+    {
+        int col = x;
+        while (col < x + w)
+        {
+            if (row >= 0 && row < p.H && col >= 0 && col < p.W)
+            {
+                p.pic[row][col][0] = p.pic[row][col][0] * 35 / 100;
+                p.pic[row][col][1] = p.pic[row][col][1] * 35 / 100;
+                p.pic[row][col][2] = p.pic[row][col][2] * 35 / 100;
+            }
+            col++;
+        }
+        row++;
+    }
+}
+
+void drawCenteredText(Picture &p, int centerX, int y, const char *text, int scale, Colour c)
+{
+    drawText(p, centerX - textWidth(text, scale) / 2, y, text, scale, c);
+}
+
+void drawCenteredNumber(Picture &p, int centerX, int y, int value, int scale, Colour c)
+{
+    int digits = 1;
+    int v = value;
+    while (v >= 10)
+    {
+        v = v / 10;
+        digits++;
+    }
+    int width = digits * 4 * scale - scale;
+    drawNumber(p, centerX - width / 2, y, value, scale, c);
+}
+
+void drawButton(Picture &p, int x, int y, int w, int h, const char *label, bool hovered)
+{
+    Colour fill = {40, 40, 70};
+    Colour border = {120, 120, 160};
+    Colour text = {220, 220, 235};
+    if (hovered)
+    {
+        fill = {80, 80, 130};
+        border = {220, 220, 255};
+        text = {255, 255, 255};
+    }
+    fillRect(p, x - 3, y - 3, w + 6, h + 6, border);
+    fillRect(p, x, y, w, h, fill);
+    drawCenteredText(p, x + w / 2, y + (h - 15) / 2, label, 3, text);
+}

@@ -110,4 +110,14 @@ Piece ghostOf(const int board[ROWS][COLS], const Piece &pc);
 
 void drawGhost(Picture &p, const Piece &ghost);
 
+bool pointInRect(int px, int py, int x, int y, int w, int h);
+
+void dimRegion(Picture &p, int x, int y, int w, int h);
+
+void drawCenteredText(Picture &p, int centerX, int y, const char *text, int scale, Colour c);
+
+void drawCenteredNumber(Picture &p, int centerX, int y, int value, int scale, Colour c);
+
+void drawButton(Picture &p, int x, int y, int w, int h, const char *label, bool hovered);
+
 #endif // PICTURE_H
