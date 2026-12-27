@@ -44,11 +44,7 @@ Colour colourOf(int id)
 
 void drawBlock(Picture &p, int px, int py, Colour c)
 {
-    Colour dark = {(unsigned char)(c.r * 6 / 10), (unsigned char)(c.g * 6 / 10), (unsigned char)(c.b * 6 / 10)};
-    Colour light = {(unsigned char)(c.r + (255 - c.r) / 2), (unsigned char)(c.g + (255 - c.g) / 2), (unsigned char)(c.b + (255 - c.b) / 2)};
-    fillRect(p, px, py, CELL, CELL, dark);
-    fillRect(p, px + 1, py + 1, CELL - 3, CELL - 3, light);
-    fillRect(p, px + 3, py + 3, CELL - 6, CELL - 6, c);
+    drawBlockSized(p, px, py, CELL, c);
 }
 
 void drawBoard(Picture &p, const int board[ROWS][COLS])
@@ -668,4 +664,71 @@ void drawNumber(Picture &p, int x, int y, int value, int scale, Colour c)
     }
     text[len] = '\0';
     drawText(p, x, y, text, scale, c);
+}
+
+void drawBlockSized(Picture &p, int px, int py, int size, Colour c)
+{
+    Colour dark = {(unsigned char)(c.r * 6 / 10), (unsigned char)(c.g * 6 / 10), (unsigned char)(c.b * 6 / 10)};
+    Colour light = {(unsigned char)(c.r + (255 - c.r) / 2), (unsigned char)(c.g + (255 - c.g) / 2), (unsigned char)(c.b + (255 - c.b) / 2)};
+    fillRect(p, px, py, size, size, dark);
+    fillRect(p, px + 1, py + 1, size - 3, size - 3, light);
+    fillRect(p, px + 3, py + 3, size - 6, size - 6, c);
+}
+
+void drawBox(Picture &p, int x, int y, int w, int h)
+{
+    fillRect(p, x - 3, y - 3, w + 6, h + 6, {90, 90, 110});
+    fillRect(p, x, y, w, h, {10, 10, 18});
+}
+
+void drawPreview(Picture &p, int type, int x, int y, int w, int h)
+{
+    if (type < 1 || type > 7)
+    {
+        return;
+    }
+    int size = 24;
+    int minR = 4;
+    int maxR = -1;
+    int minC = 4;
+    int maxC = -1;
+    int r = 0;
+    while (r < 4)
+    {
+        int c = 0;
+        while (c < 4)
+        {
+            if (pieceCell(type, 0, r, c) == 1)
+            {
+                if (r < minR)
+                    minR = r;
+                if (r > maxR)
+                    maxR = r;
+                if (c < minC)
+                    minC = c;
+                if (c > maxC)
+                    maxC = c;
+            }
+            c++;
+        }
+        r++;
+    }
+    int pieceW = (maxC - minC + 1) * size;
+    int pieceH = (maxR - minR + 1) * size;
+    int startX = x + (w - pieceW) / 2;
+    int startY = y + (h - pieceH) / 2;
+    r = minR;
+    while (r <= maxR)
+    {
+        int c = minC;
+        while (c <= maxC)
+        {
+            if (pieceCell(type, 0, r, c) == 1)
+            {
+                drawBlockSized(p, startX + (c - minC) * size, startY + (r - minR) * size, size, colourOf(type));
+            }
+            c++;
+        }
+        r++;
+    }
 }

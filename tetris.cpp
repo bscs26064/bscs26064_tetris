@@ -153,12 +153,22 @@ int main()
         if (!clearing && !needSpawn)
             drawPiece(img, cur);
 
-        drawText(img, 350, 40, "SCORE", 3, {200, 200, 220});
-        drawNumber(img, 350, 70, score, 4, {255, 255, 255});
-        drawText(img, 350, 130, "LEVEL", 3, {200, 200, 220});
-        drawNumber(img, 350, 160, level, 4, {255, 255, 255});
-        drawText(img, 350, 220, "LINES", 3, {200, 200, 220});
-        drawNumber(img, 350, 250, lines, 4, {255, 255, 255});
+        drawText(img, 350, 30, "NEXT", 3, {200, 200, 220});
+        drawBox(img, 350, 55, 140, 100);
+        drawPreview(img, nextType, 350, 55, 140, 100);
+
+        drawText(img, 350, 185, "SCORE", 3, {200, 200, 220});
+        drawNumber(img, 350, 215, score, 4, {255, 255, 255});
+        drawText(img, 350, 275, "LEVEL", 3, {200, 200, 220});
+        drawNumber(img, 350, 305, level, 4, {255, 255, 255});
+        drawText(img, 350, 365, "LINES", 3, {200, 200, 220});
+        drawNumber(img, 350, 395, lines, 4, {255, 255, 255});
+
+        drawText(img, 350, 470, "ARROWS MOVE", 2, {140, 140, 160});
+        drawText(img, 350, 490, "UP OR X ROTATE", 2, {140, 140, 160});
+        drawText(img, 350, 510, "Z ROTATE BACK", 2, {140, 140, 160});
+        drawText(img, 350, 530, "ENTER RESTART", 2, {140, 140, 160});
+        drawText(img, 350, 550, "Q QUIT", 2, {140, 140, 160});
     }
 
     return 0;
