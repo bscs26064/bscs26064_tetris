@@ -10,6 +10,7 @@ void fillRect(Picture &p, int x, int y, int w, int h, Colour c)
         int col = x;
         while (col < x + w)
         {
+
             if (row >= 0 && row < p.H && col >= 0 && col < p.W)
             {
                 p.pic[row][col][0] = c.r;
@@ -38,6 +39,8 @@ Colour colourOf(int id)
         return {30, 60, 230};
     else if (id == 7)
         return {245, 140, 0};
+    else if (id == 8)
+        return {120, 125, 135};
     else
         return {0, 0, 0};
 }
@@ -47,23 +50,23 @@ void drawBlock(Picture &p, int px, int py, Colour c)
     drawBlockSized(p, px, py, CELL, c);
 }
 
-void drawBoard(Picture &p, const int board[ROWS][COLS])
+void drawBoard(Picture &p, const int board[ROWS][COLS], const Theme &t)
 {
     int w = COLS * CELL;
     int h = ROWS * CELL;
-    fillRect(p, BOARD_X - 4, BOARD_Y - 4, w + 8, h + 8, {90, 90, 110});
-    fillRect(p, BOARD_X, BOARD_Y, w, h, {10, 10, 18});
+    fillRect(p, BOARD_X - 4, BOARD_Y - 4, w + 8, h + 8, t.frame);
+    fillRect(p, BOARD_X, BOARD_Y, w, h, t.boardBg);
 
     int c = 1;
     while (c < COLS)
     {
-        fillRect(p, BOARD_X + c * CELL, BOARD_Y, 1, h, {28, 28, 40});
+        fillRect(p, BOARD_X + c * CELL, BOARD_Y, 1, h, t.grid);
         c++;
     }
     int r = 1;
     while (r < ROWS)
     {
-        fillRect(p, BOARD_X, BOARD_Y + r * CELL, w, 1, {28, 28, 40});
+        fillRect(p, BOARD_X, BOARD_Y + r * CELL, w, 1, t.grid);
         r++;
     }
 
@@ -109,6 +112,7 @@ void initPieces()
     int t = 1;
     while (t <= 7)
     {
+
         const char *rows[4];
         if (t == 1)
         {
@@ -159,6 +163,7 @@ void initPieces()
             rows[2] = "....";
             rows[3] = "....";
         }
+
         int r = 0;
         while (r < 4)
         {
@@ -173,6 +178,7 @@ void initPieces()
             }
             r++;
         }
+
         int n = 3;
         if (t == 1)
             n = 4;
@@ -181,6 +187,7 @@ void initPieces()
         {
             if (t == 2)
             {
+
                 r = 0;
                 while (r < 4)
                 {
@@ -243,10 +250,12 @@ bool collides(const int board[ROWS][COLS], const Piece &pc)
             {
                 int bx = pc.x + c;
                 int by = pc.y + r;
+
                 if (bx < 0 || bx >= COLS || by >= ROWS)
                 {
                     return true;
                 }
+
                 if (by >= 0 && board[by][bx] != 0)
                 {
                     return true;
@@ -286,11 +295,13 @@ bool keyRepeat(bool down, bool pressed, double now, double &nextTime, double fir
 {
     if (pressed)
     {
+
         nextTime = now + firstDelay;
         return true;
     }
     if (down && now >= nextTime)
     {
+
         nextTime = now + interval;
         return true;
     }
@@ -305,6 +316,7 @@ static void fillBag(Bag &bag)
         bag.items[i] = i + 1;
         i++;
     }
+
     i = 6;
     while (i > 0)
     {
@@ -675,62 +687,10 @@ void drawBlockSized(Picture &p, int px, int py, int size, Colour c)
     fillRect(p, px + 3, py + 3, size - 6, size - 6, c);
 }
 
-void drawBox(Picture &p, int x, int y, int w, int h)
+void drawBox(Picture &p, int x, int y, int w, int h, const Theme &t)
 {
-    fillRect(p, x - 3, y - 3, w + 6, h + 6, {90, 90, 110});
-    fillRect(p, x, y, w, h, {10, 10, 18});
-}
-
-void drawPreview(Picture &p, int type, int x, int y, int w, int h)
-{
-    if (type < 1 || type > 7)
-    {
-        return;
-    }
-    int size = 24;
-    int minR = 4;
-    int maxR = -1;
-    int minC = 4;
-    int maxC = -1;
-    int r = 0;
-    while (r < 4)
-    {
-        int c = 0;
-        while (c < 4)
-        {
-            if (pieceCell(type, 0, r, c) == 1)
-            {
-                if (r < minR)
-                    minR = r;
-                if (r > maxR)
-                    maxR = r;
-                if (c < minC)
-                    minC = c;
-                if (c > maxC)
-                    maxC = c;
-            }
-            c++;
-        }
-        r++;
-    }
-    int pieceW = (maxC - minC + 1) * size;
-    int pieceH = (maxR - minR + 1) * size;
-    int startX = x + (w - pieceW) / 2;
-    int startY = y + (h - pieceH) / 2;
-    r = minR;
-    while (r <= maxR)
-    {
-        int c = minC;
-        while (c <= maxC)
-        {
-            if (pieceCell(type, 0, r, c) == 1)
-            {
-                drawBlockSized(p, startX + (c - minC) * size, startY + (r - minR) * size, size, colourOf(type));
-            }
-            c++;
-        }
-        r++;
-    }
+    fillRect(p, x - 3, y - 3, w + 6, h + 6, t.frame);
+    fillRect(p, x, y, w, h, t.boardBg);
 }
 
 int hardDrop(const int board[ROWS][COLS], Piece &pc)
@@ -741,41 +701,6 @@ int hardDrop(const int board[ROWS][COLS], Piece &pc)
         rows++;
     }
     return rows;
-}
-
-Piece ghostOf(const int board[ROWS][COLS], const Piece &pc)
-{
-    Piece ghost = pc;
-    hardDrop(board, ghost);
-    return ghost;
-}
-
-void drawGhost(Picture &p, const Piece &ghost)
-{
-    Colour c = colourOf(ghost.type);
-    Colour dim = {(unsigned char)(c.r / 2), (unsigned char)(c.g / 2), (unsigned char)(c.b / 2)};
-    int r = 0;
-    while (r < 4)
-    {
-        int col = 0;
-        while (col < 4)
-        {
-            if (pieceCell(ghost.type, ghost.rot, r, col) == 1)
-            {
-                int by = ghost.y + r;
-                int bx = ghost.x + col;
-                if (by >= 0)
-                {
-                    int px = BOARD_X + bx * CELL;
-                    int py = BOARD_Y + by * CELL;
-                    fillRect(p, px, py, CELL, CELL, dim);
-                    fillRect(p, px + 3, py + 3, CELL - 6, CELL - 6, {10, 10, 18});
-                }
-            }
-            col++;
-        }
-        r++;
-    }
 }
 
 bool pointInRect(int px, int py, int x, int y, int w, int h)
@@ -821,16 +746,16 @@ void drawCenteredNumber(Picture &p, int centerX, int y, int value, int scale, Co
     drawNumber(p, centerX - width / 2, y, value, scale, c);
 }
 
-void drawButton(Picture &p, int x, int y, int w, int h, const char *label, bool hovered)
+void drawButton(Picture &p, int x, int y, int w, int h, const char *label, bool hovered, const Theme &t)
 {
-    Colour fill = {40, 40, 70};
-    Colour border = {120, 120, 160};
-    Colour text = {220, 220, 235};
+    Colour fill = t.grid;
+    Colour border = t.frame;
+    Colour text = t.label;
     if (hovered)
     {
-        fill = {80, 80, 130};
-        border = {220, 220, 255};
-        text = {255, 255, 255};
+        fill = t.frame;
+        border = t.value;
+        text = t.value;
     }
     fillRect(p, x - 3, y - 3, w + 6, h + 6, border);
     fillRect(p, x, y, w, h, fill);

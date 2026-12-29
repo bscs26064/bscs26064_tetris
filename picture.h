@@ -24,6 +24,17 @@ struct Colour
     unsigned char r, g, b;
 };
 
+struct Theme
+{
+    Colour bg;
+    Colour boardBg;
+    Colour grid;
+    Colour frame;
+    Colour label;
+    Colour value;
+    Colour hint;
+};
+
 void fillRect(Picture &p, int x, int y, int w, int h, Colour c);
 
 const int COLS = 10;
@@ -36,7 +47,7 @@ Colour colourOf(int id);
 
 void drawBlock(Picture &p, int px, int py, Colour c);
 
-void drawBoard(Picture &p, const int board[ROWS][COLS]);
+void drawBoard(Picture &p, const int board[ROWS][COLS], const Theme &t);
 
 struct Piece
 {
@@ -100,15 +111,9 @@ int textWidth(const char *text, int scale);
 
 void drawBlockSized(Picture &p, int px, int py, int size, Colour c);
 
-void drawBox(Picture &p, int x, int y, int w, int h);
-
-void drawPreview(Picture &p, int type, int x, int y, int w, int h);
+void drawBox(Picture &p, int x, int y, int w, int h, const Theme &t);
 
 int hardDrop(const int board[ROWS][COLS], Piece &pc);
-
-Piece ghostOf(const int board[ROWS][COLS], const Piece &pc);
-
-void drawGhost(Picture &p, const Piece &ghost);
 
 bool pointInRect(int px, int py, int x, int y, int w, int h);
 
@@ -118,6 +123,6 @@ void drawCenteredText(Picture &p, int centerX, int y, const char *text, int scal
 
 void drawCenteredNumber(Picture &p, int centerX, int y, int value, int scale, Colour c);
 
-void drawButton(Picture &p, int x, int y, int w, int h, const char *label, bool hovered);
+void drawButton(Picture &p, int x, int y, int w, int h, const char *label, bool hovered, const Theme &t);
 
 #endif // PICTURE_H
