@@ -421,7 +421,7 @@ int main()
 
 /*
 Build and run on Windows (in the w64devkit terminal that comes with the raylib installer):
-g++ tetris.cpp helper.cpp -o tetris_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
+g++ tetris.cpp helper.cpp picture.cpp bonus.cpp -o tetris_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
 ./tetris_app.exe
 
 Build and run on macOS:
@@ -429,6 +429,6 @@ g++ -std=c++17 tetris.cpp helper.cpp picture.cpp bonus.cpp -o tetris_app -I$(bre
 ./tetris_app
 
 Build and run on Linux:
-g++ -std=c++17 -O2 tetris.cpp helper.cpp -o tetris_app -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+g++ -std=c++17 -O2 tetris.cpp helper.cpp picture.cpp bonus.cpp -o tetris_app -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 ./tetris_app
 */
