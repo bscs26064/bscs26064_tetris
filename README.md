@@ -130,11 +130,11 @@ will lose these marks.
 g++ tetris.cpp helper.cpp picture.cpp bonus.cpp -o tetris_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
 ./tetris_app.exe
 
-Build and run on macOS:
+- Build and run on macOS:
 g++ -std=c++17 tetris.cpp helper.cpp picture.cpp bonus.cpp -o tetris_app -I$(brew --prefix)/include -L$(brew --prefix)/lib -lraylib
 ./tetris_app
 
-Build and run on Linux:
+- Build and run on Linux:
 g++ -std=c++17 -O2 tetris.cpp helper.cpp picture.cpp bonus.cpp -o tetris_app -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 ./tetris_app
 
@@ -148,7 +148,7 @@ A custom 3×5 pixel font for letters, digits, : and -, at any size, with centred
 Side panel showing Score, Level, Lines and a controls list.
 Buttons with hover highlighting.
 
-Pieces and movement
+- Pieces and movement
 
 All 7 tetrominoes (I, O, T, S, Z, J, L) with all rotations.
 7-bag randomizer, so you get every piece once per 7.
@@ -158,7 +158,7 @@ Soft drop (Down) that repeats when held.
 Rotation both ways (Up/X clockwise, Z counter-clockwise) with wall kicks.
 Hard drop (Space), which drops and locks the piece instantly.
 
-Rules and flow
+- Rules and flow
 
 Gravity driven by get_time(), getting faster each level.
 Lock delay: a landed piece can still be slid for 0.5 s before it locks.
@@ -168,7 +168,7 @@ A level up every 10 lines, with a minimum fall interval of 0.05 s.
 Game over when a new piece has no room.
 Best score kept for the session.
 
-Screens and controls
+- Screens and controls
 
 Main menu with START and QUIT buttons (mouse or Enter).
 Pause (P or Esc) with a dimmed board; the game timers freeze so nothing jumps when you resume.
@@ -185,13 +185,13 @@ Ultra: score as much as possible in 2 minutes, with a countdown shown. The best 
 Survival: a garbage row with one gap rises from the bottom, starting every 8 s and speeding up to every 2.5 s. Your longest survival time is kept.
 A timer and mode name/goal in the side panel, a "NEW RECORD" message, and a time display on the end screen.
 
-Themes:
+- Themes:
 
 Four colour themes: TEAL (the default, a dark green-cyan), MIDNIGHT, SUNSET and NEON.
 Each theme changes the screen background, board, grid, frame, boxes, text and buttons.
 Pick one in the menu with the THEME button or T.
 
-Extra bonus features:
+- Extra bonus features:
 
 Ghost piece: a dim outline showing where the piece will land.
 Next-piece preview: the shape shown in the NEXT box, centred automatically.
