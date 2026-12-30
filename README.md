@@ -1,8 +1,8 @@
 # CS26B Tetris Project
 
-**Name:**
+**Name:** Ahmad Siddique
 
-**Roll Number:**
+**Roll Number:** bscs26064
 
 **Deadline:** 16 December 2026
 
@@ -126,16 +126,77 @@ will lose these marks.
 
 **How to use my program (controls):**
 
-- 
+- Build and run on Windows (in the w64devkit terminal that comes with the raylib installer):
+g++ tetris.cpp helper.cpp picture.cpp bonus.cpp -o tetris_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
+./tetris_app.exe
+
+Build and run on macOS:
+g++ -std=c++17 tetris.cpp helper.cpp picture.cpp bonus.cpp -o tetris_app -I$(brew --prefix)/include -L$(brew --prefix)/lib -lraylib
+./tetris_app
+
+Build and run on Linux:
+g++ -std=c++17 -O2 tetris.cpp helper.cpp picture.cpp bonus.cpp -o tetris_app -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+./tetris_app
 
 **Features that work:**
 
-- 
+- Rendering 
+
+10×20 board with a frame, grid lines, and blocks with a 3D bevel.
+Seven piece colours, with a gray colour reserved for garbage blocks (used by Survival).
+A custom 3×5 pixel font for letters, digits, : and -, at any size, with centred text.
+Side panel showing Score, Level, Lines and a controls list.
+Buttons with hover highlighting.
+
+Pieces and movement
+
+All 7 tetrominoes (I, O, T, S, Z, J, L) with all rotations.
+7-bag randomizer, so you get every piece once per 7.
+Collision detection against the walls, the floor and placed blocks.
+Left/right movement that repeats when a key is held.
+Soft drop (Down) that repeats when held.
+Rotation both ways (Up/X clockwise, Z counter-clockwise) with wall kicks.
+Hard drop (Space), which drops and locks the piece instantly.
+
+Rules and flow
+
+Gravity driven by get_time(), getting faster each level.
+Lock delay: a landed piece can still be slid for 0.5 s before it locks.
+Full rows flash white, then clear. Several rows can clear at once.
+Scoring: 100 / 300 / 500 / 800 points for 1 to 4 lines, multiplied by the level. Soft drop gives 1 point per row and hard drop 2 points per row.
+A level up every 10 lines, with a minimum fall interval of 0.05 s.
+Game over when a new piece has no room.
+Best score kept for the session.
+
+Screens and controls
+
+Main menu with START and QUIT buttons (mouse or Enter).
+Pause (P or Esc) with a dimmed board; the game timers freeze so nothing jumps when you resume.
+Game-over screen with score and best score, with Enter to play again and M for the menu.
+Q quits from the menu, pause and game-over screens.
 
 **Extra features (bonus):**
 
-- 
+- Game modes, chosen in the menu:
+
+Classic: the normal endless game.
+Sprint: clear 40 lines as fast as you can. Your best (fastest) time is kept.
+Ultra: score as much as possible in 2 minutes, with a countdown shown. The best score is kept.
+Survival: a garbage row with one gap rises from the bottom, starting every 8 s and speeding up to every 2.5 s. Your longest survival time is kept.
+A timer and mode name/goal in the side panel, a "NEW RECORD" message, and a time display on the end screen.
+
+Themes:
+
+Four colour themes: TEAL (the default, a dark green-cyan), MIDNIGHT, SUNSET and NEON.
+Each theme changes the screen background, board, grid, frame, boxes, text and buttons.
+Pick one in the menu with the THEME button or T.
+
+Extra bonus features:
+
+Ghost piece: a dim outline showing where the piece will land.
+Next-piece preview: the shape shown in the NEXT box, centred automatically.
+Hold: swap the current piece into the HOLD box with C or Left Shift, once per piece.
 
 **Known problems / things that do not work:**
 
-- 
+- (None in my testing)
